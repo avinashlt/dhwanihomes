@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "91NzTNCeKXCgMEryCWeea"
+uri = "file://attached_assets/generated_images/photorealistic_luxury_living_room_288b.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "etMFG4bIp2BzEnMB8zaZT"
+uri = "file://attached_assets/generated_images/photorealistic_modern_master_bedroom_3a17.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "aTSluTOfvFuWZJCzFiv4Z"
+uri = "file://attached_assets/generated_images/photorealistic_luxury_kitchen_interior_5b6d.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "0Lv-ws46tgbzYONaf4YNs"
+uri = "file://attached_assets/generated_images/photorealistic_dining_room_long_e53b.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "kWBXppEN9TAUXASJYzkaR"
+uri = "file://attached_assets/generated_images/photorealistic_home_office_and_7cc6.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "AVUih9ft1H53_jgm_pPug"
+uri = "file://attached_assets/generated_images/photorealistic_spa_like_bathroom_29fc.png"
+type = "image"
+title = "generated_image"
