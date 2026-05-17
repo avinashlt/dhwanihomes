@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Dhwani Homes"
+version = "1.0.0"
+id = "artifacts/dhwani-homes"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25878
+
+[services.development]
+run = "pnpm --filter @workspace/dhwani-homes run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dhwani-homes", "run", "build" ]
+publicDir = "artifacts/dhwani-homes/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25878"
+BASE_PATH = "/"
