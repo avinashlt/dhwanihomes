@@ -1,16 +1,27 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { and, desc, eq, max, count } from "drizzle-orm";
+import { z } from "zod";
 import { db, savedDesignsTable, type SavedDesign } from "@workspace/db";
-import {
-  SaveDesignBody,
-  DeleteDesignParams,
-  GenerateDesignBody,
-} from "@workspace/api-zod";
-import { ObjectStorageService } from "../lib/objectStorage";
-import { generateDesignImage } from "../lib/gemini";
 
 const router: IRouter = Router();
-const objectStorage = new ObjectStorageService();
+
+const GenerateDesignBody = z.object({
+  prompt: z.string().min(1).max(2000),
+  roomType: z.string().max(128).optional(),
+  style: z.string().max(128).optional(),
+});
+
+const SaveDesignBody = z.object({
+  name: z.string().min(1).max(200),
+  prompt: z.string().min(1).max(2000),
+  imageUrl: z.string().min(1),
+  roomType: z.string().max(128).optional(),
+  style: z.string().max(128).optional(),
+});
+
+const DeleteDesignParams = z.object({
+  id: z.coerce.number().int().positive(),
+});
 
 function serialize(d: SavedDesign) {
   return {
@@ -19,19 +30,9 @@ function serialize(d: SavedDesign) {
     prompt: d.prompt,
     roomType: d.roomType,
     style: d.style,
-    imageUrl: `/api/storage${d.objectPath}`,
+    imageUrl: d.imageData,
     createdAt: d.createdAt.toISOString(),
   };
-}
-
-function extractObjectPathFromImageUrl(imageUrl: string): string | null {
-  // Expected: /api/storage/objects/<id>  -> /objects/<id>
-  const marker = "/api/storage";
-  const idx = imageUrl.indexOf(marker);
-  if (idx === -1) return null;
-  const rest = imageUrl.slice(idx + marker.length);
-  if (!rest.startsWith("/objects/")) return null;
-  return rest;
 }
 
 router.get("/designs", async (req: Request, res: Response) => {
@@ -89,9 +90,8 @@ router.post("/designs", async (req: Request, res: Response) => {
     res.status(400).json({ error: "Invalid body" });
     return;
   }
-  const objectPath = extractObjectPathFromImageUrl(parsed.data.imageUrl);
-  if (!objectPath) {
-    res.status(400).json({ error: "Invalid imageUrl" });
+  if (!parsed.data.imageUrl.startsWith("data:image/")) {
+    res.status(400).json({ error: "imageUrl must be a data URL." });
     return;
   }
   const [row] = await db
@@ -102,7 +102,7 @@ router.post("/designs", async (req: Request, res: Response) => {
       prompt: parsed.data.prompt,
       roomType: parsed.data.roomType ?? null,
       style: parsed.data.style ?? null,
-      objectPath,
+      imageData: parsed.data.imageUrl,
     })
     .returning();
   res.status(201).json(serialize(row));
@@ -157,26 +157,12 @@ router.post("/designs/generate", async (req: Request, res: Response) => {
     .join(" ");
 
   try {
+    const { generateDesignImage } = await import("../lib/gemini");
     const image = await generateDesignImage(refinedPrompt);
-
-    // Upload to private object storage
-    const uploadUrl = await objectStorage.getObjectEntityUploadURL();
-    const buffer = Buffer.from(image.base64, "base64");
-    const putRes = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": image.mimeType },
-      body: buffer,
-    });
-    if (!putRes.ok) {
-      throw new Error(`Upload failed: ${putRes.status}`);
-    }
-    const objectPath = await objectStorage.trySetObjectEntityAclPolicy(uploadUrl, {
-      owner: req.user.id,
-      visibility: "private",
-    });
+    const dataUrl = `data:${image.mimeType};base64,${image.base64}`;
 
     res.json({
-      imageUrl: `/api/storage${objectPath}`,
+      imageUrl: dataUrl,
       prompt,
       roomType: roomType ?? null,
       style: style ?? null,

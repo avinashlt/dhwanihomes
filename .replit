@@ -33,3 +33,10 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+AUTH_USERNAME = "test"
+AUTH_PASSWORD = "test"
+JWT_SECRET = "201da06caa02bb9424d6f048335a7830cf396041c4836045041afe58ec646aff"

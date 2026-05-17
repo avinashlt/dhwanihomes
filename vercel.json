@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "pnpm install --frozen-lockfile=false",
+  "buildCommand": "pnpm --filter @workspace/db... build || true && pnpm --filter @workspace/api-zod... build || true && pnpm --filter @workspace/api-client-react... build || true && pnpm --filter @workspace/dhwani-homes build",
+  "outputDirectory": "artifacts/dhwani-homes/dist/public",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ],
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 60
+    }
+  }
+}

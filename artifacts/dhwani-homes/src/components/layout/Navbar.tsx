@@ -51,7 +51,7 @@ export function Navbar() {
                 {user?.firstName || user?.email}
               </span>
               <button 
-                onClick={logout}
+                onClick={() => { void logout(); }}
                 className="text-sm uppercase tracking-[0.15em] text-foreground hover:text-primary transition-colors"
               >
                 Sign Out
@@ -98,7 +98,7 @@ export function Navbar() {
           {isAuthenticated ? (
             <button 
               onClick={() => {
-                logout();
+                void logout();
                 setIsOpen(false);
               }}
               className="text-lg text-left uppercase tracking-[0.15em] text-foreground hover:text-primary transition-colors"
